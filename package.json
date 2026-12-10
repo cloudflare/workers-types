@@ -1,34 +1,15 @@
 {
-  "name": "@cloudflare/workers-types",
-  "version": "3.19.0",
-  "description": "TypeScript typings for Cloudflare Workers",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/cloudflare/workers-types"
-  },
-  "types": "./index.d.ts",
-  "files": [
-    "index.d.ts"
-  ],
+  "name": "workers-types",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
   "scripts": {
-    "export:docs": "node -r esbuild-register export/docs.ts",
-    "export:overrides": "node -r esbuild-register export/overrides.ts",
-    "generate:diff": "node -r esbuild-register export/prettydiff.ts",
-    "prettier:check": "prettier --check '**/*.{md,ts}'",
-    "prettier": "prettier --write '**/*.{md,ts}'",
-    "test": "tsc"
+    "check:format": "oxfmt --check \"definitions/*.d.ts\"",
+    "check:type": "node scripts/check-types.mjs",
+    "prettify": "oxfmt --write \"definitions/*.d.ts\""
   },
-  "author": "Cloudflare Workers Team <workers@cloudflare.com> (https://workers.cloudflare.com)",
-  "license": "BSD-3-Clause",
   "devDependencies": {
-    "@changesets/changelog-github": "^0.4.2",
-    "@changesets/cli": "^2.18.1",
-    "@types/marked": "^4.0.1",
-    "@types/node": "^16.6.1",
-    "esbuild": "^0.12.22",
-    "esbuild-register": "^3.0.0",
-    "marked": "^4.0.10",
-    "prettier": "^2.5.1",
-    "typescript": "^4.3.5"
+    "@cloudflare/workers-types": "5.20261209.1",
+    "oxfmt": "0.68.0",
+    "tsrs": "7.1.0-beta.tsrs3"
   }
 }
