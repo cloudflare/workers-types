@@ -2,32 +2,22 @@ name: Checks
 
 on: pull_request
 
+permissions:
+  contents: read
+
 jobs:
-  test:
-    name: "Typechecking"
+  declarations:
+    name: Check declarations
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-
-      - name: Use Node.js 16.7
-        uses: actions/setup-node@v2
+      - uses: actions/checkout@v7
         with:
-          node-version: 16.7
-
-      - name: Install NPM dependencies
-        run: npm install
-
-      - uses: actions/cache@v2
-        id: node-modules-cache
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
-          path: |
-            node_modules
-            */*/node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-
-      - name: Run Prettier
-        run: npm run prettier:check
-
-      - name: Run Type Checking
-        run: tsc
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:format
+      - run: pnpm check:type HEAD^1
