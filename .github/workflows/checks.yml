@@ -20,4 +20,5 @@ jobs:
           node-version: 24
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:format
+      - run: pnpm check:lint
       - run: pnpm check:type HEAD^1
