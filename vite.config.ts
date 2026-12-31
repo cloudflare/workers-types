@@ -2,7 +2,10 @@ import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  fmt: {},
+  fmt: {
+    // Only the declarations are formatted.
+    ignorePatterns: ["/*", "!/definitions", "/definitions/*", "!/definitions/*.d.ts"],
+  },
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
