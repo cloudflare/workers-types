@@ -28,7 +28,7 @@ function applyEdits(source, edits) {
   for (const { start, end, text } of edits.sort((a, b) => a.start - b.start)) {
     // Blank removed tokens and declarations to preserve diagnostic line numbers.
     result +=
-      source.slice(offset, start) + (text ?? source.slice(start, end).replace(/[^\r\n]/g, " "));
+      source.slice(offset, start) + (text ?? source.slice(start, end).replaceAll(/[^\r\n]/g, " "));
     offset = end;
   }
   return result + source.slice(offset);
@@ -55,7 +55,9 @@ function makeAmbient(sourceFile, source) {
     if (members && isStringLiteral(statement.name)) {
       for (const member of members) {
         const declared = modifier(member, SyntaxKind.DeclareKeyword);
-        if (declared && declareKinds.has(member.kind)) edits.push(replace(declared));
+        if (declared && declareKinds.has(member.kind)) {
+          edits.push(replace(declared));
+        }
       }
       continue;
     }
@@ -91,7 +93,9 @@ function* namedDeclarations(statements, scope = "") {
       names = statement.exportClause.elements.map((specifier) => specifier.name.text);
     }
     const keys = names.filter(Boolean).map((name) => `${scope}\0${statement.kind}\0${name}`);
-    if (keys.length) yield { statement, keys };
+    if (keys.length) {
+      yield { statement, keys };
+    }
   }
 }
 
@@ -101,8 +105,10 @@ function git(...args) {
 
 using api = new API();
 const sources = readdirSync("definitions", { withFileTypes: true })
+  .values()
   .filter((file) => file.isFile() && file.name.endsWith(".d.ts"))
   .map((file) => resolve("definitions", file.name))
+  .toArray()
   .sort()
   .map((file) => [file, readFileSync(file, "utf8")]);
 const base = process.argv[2] ?? "HEAD";
@@ -134,9 +140,10 @@ for (const [mode, entry] of [
   const runtime = join(published, entry);
   const source = readFileSync(runtime, "utf8");
   using parsed = api.createSourceFile(runtime, source);
-  const removals = [...namedDeclarations(parsed.sourceFile.statements)]
+  const removals = namedDeclarations(parsed.sourceFile.statements)
     .filter(({ keys }) => keys.every((key) => productKeys.has(key)))
-    .map(({ statement }) => replace(statement));
+    .map(({ statement }) => replace(statement))
+    .toArray();
   const inputs = [[runtime, applyEdits(source, removals)], ...declarations];
   using snapshot = api.createSnapshot({
     fileSystem: createFileSystemWithLib(inputs),
